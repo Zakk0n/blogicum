@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load django_bootstrap5 %}
 {% block title %}
-  {% if '/edit_comment/' in request.path %}
+  {% if request.resolver_match.view_name == 'blog:edit_comment' %}
     Редактирование комментария
   {% else %}
     Удаление комментария
@@ -9,30 +9,32 @@
 {% endblock %}
 {% block content %}
   {% if user.is_authenticated %}
-    <div class="col d-flex justify-content-center">
-      <div class="card" style="width: 40rem;">
-        <div class="card-header">
-          {% if '/edit_comment/' in request.path %}
-            Редактирование комментария
-          {% else %}
-            Удаление комментария
-          {% endif %}
-        </div>
-        <div class="card-body">
-          <form method="post"
-            {% if '/edit_comment/' in request.path %}
-              action="{% url 'blog:edit_comment' comment.post_id comment.id %}"
-            {% endif %}>
-            {% csrf_token %}
-            {% if not '/delete_comment/' in request.path %}
-              {% bootstrap_form form %}
+    {% with request.resolver_match.view_name as view_name %}
+      <div class="col d-flex justify-content-center">
+        <div class="card" style="width: 40rem;">
+          <div class="card-header">
+            {% if view_name == 'blog:edit_comment' %}
+              Редактирование комментария
             {% else %}
-              <p>{{ comment.text }}</p>
+              Удаление комментария
             {% endif %}
-            {% bootstrap_button button_type="submit" content="Отправить" %}
-          </form>
+          </div>
+          <div class="card-body">
+            <form method="post"
+              {% if view_name == 'blog:edit_comment' %}
+                action="{% url 'blog:edit_comment' comment.post_id comment.id %}"
+              {% endif %}>
+              {% csrf_token %}
+              {% if view_name != 'blog:delete_comment' %}
+                {% bootstrap_form form %}
+              {% else %}
+                <p>{{ comment.text }}</p>
+              {% endif %}
+              {% bootstrap_button button_type="submit" content="Отправить" %}
+            </form>
+          </div>
         </div>
       </div>
-    </div>
+    {% endwith %}
   {% endif %}
 {% endblock %}
